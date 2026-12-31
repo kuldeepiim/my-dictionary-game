@@ -79,16 +79,22 @@ function claps(){if(!ac)return;for(let k=0;k<90;k++){const b=ac.createBuffer(1,a
 function ohoh(){if(!ac)return;[[392,0],[262,.45]].forEach(([hz,at])=>{const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+at;o.type='triangle';o.frequency.setValueAtTime(hz,s);o.frequency.linearRampToValueAtTime(hz*.85,s+.4);g.gain.setValueAtTime(.4,s);g.gain.exponentialRampToValueAtTime(.001,s+.42);o.connect(g);g.connect(ac.destination);o.start(s);o.stop(s+.45)})}
 function stars(){for(let k=0;k<40;k++){const s=el('div','star','⭐');s.style.left=Math.random()*95+'vw';s.style.fontSize=24+Math.random()*30+'px';s.style.animationDelay=Math.random()*1.5+'s';document.body.append(s);setTimeout(()=>s.remove(),5000)}}
 const SHEET_URL='https://script.google.com/macros/s/AKfycbyTJvz-sVioIbNp6pTYwG3bbAKbfH2vfUgCAftZy_UHebRDk3oXYlFAXRTuhjtTnilB/exec';
-function submitBox(sc){const d=el('div',''),name=el('input',''),msg=el('div','s');name.placeholder='Your name';name.maxLength=50;
- const b=el('button','o on','📤 Submit score',async()=>{const who=name.value.trim();
-  if(!who){msg.textContent='Please type your name.';name.focus();return}
-  if(!SHEET_URL){msg.textContent='Google Sheet is not linked yet.';return}
-  b.disabled=true;msg.textContent='Sending…';
-  try{await fetch(SHEET_URL,{method:'POST',mode:'no-cors',body:new URLSearchParams({name:who,score:sc})});msg.textContent='✅ Score sent.'}
-  catch(e){b.disabled=false;msg.textContent='Could not send. Check your internet and try again.'}});
- d.append(name,b,msg);return d}
+function submitBox(sc){const d=el('div',''),msg=el('div','s'),who=player;
+ const b=el('button','o on','Send again',()=>send());
+ async function send(){b.hidden=true;msg.textContent='Sending your score…';
+  try{await fetch(SHEET_URL,{method:'POST',mode:'no-cors',body:new URLSearchParams({name:who,score:sc})});msg.textContent='✅ Score sent for '+who+'.'}
+  catch(e){b.hidden=false;msg.textContent='Could not send. Check your internet and try again.'}}
+ d.append(msg,b);send();return d}
 let usedQ=new Set();try{usedQ=new Set(JSON.parse(localStorage.getItem('qu'))||[])}catch(e){}
+let player='';try{player=localStorage.getItem('qn')||''}catch(e){}
 function quiz(){if(window.speechSynthesis)speechSynthesis.cancel();$('q').value='';
+ const o=$('out'),c=el('div','c'),name=el('input',''),msg=el('div','s','Your score is sent to the score sheet automatically after 20 questions.');
+ name.placeholder='Your name';name.maxLength=50;name.value=player;
+ const go=()=>{player=name.value.trim();if(!player){msg.textContent='Please type your name.';name.focus();return}
+  try{localStorage.setItem('qn',player)}catch(e){}wake();run()};
+ name.onkeydown=e=>{if(e.key=='Enter')go()};
+ c.append(el('div','w','🏆 Quiz'),name,el('button','o on','Start quiz ▶',go),msg);o.textContent='';o.append(c);c.scrollIntoView()}
+function run(){
  const all=D.flat().filter(x=>x[0]&&x[1]),uniq=new Map(all.map(x=>[x[0].toLowerCase(),x]));
  let pool=[...uniq.keys()].filter(k=>!usedQ.has(k));if(pool.length<20){usedQ.clear();pool=[...uniq.keys()]}
  const set=mix(pool).slice(0,20).map(k=>{usedQ.add(k);return uniq.get(k)});
